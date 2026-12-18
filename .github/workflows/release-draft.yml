@@ -1,0 +1,72 @@
+name: Attach verified installers to draft
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful Desktop installers run on main
+        required: true
+        type: string
+      tag:
+        description: Existing empty draft tag (vX.Y.Z)
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUILD: ${{ inputs.build }}
+      TAG: ${{ inputs.tag }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check build and draft provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD" > run.json
+          jq -e --arg repo "$GH_REPO" '.path == ".github/workflows/installers.yml" and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and (.event == "push" or .event == "workflow_dispatch")' run.json
+          sha=$(jq -r .head_sha run.json)
+          version=$(gh api "repos/$GH_REPO/contents/package.json?ref=$sha" --jq .content | base64 -d | jq -r .version)
+          test "v$version" = "$TAG"
+          gh release view "$TAG" --json isDraft,targetCommitish,assets | jq -e --arg sha "$sha" '.isDraft and .targetCommitish == $sha and (.assets|length)==0'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build }}
+          path: artifacts
+      - name: Validate all three packages and attach to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir packages
+          for arch in mac-arm64 mac-x64 win-x64; do
+            suffix=.dmg
+            if [[ "$arch" = win-x64 ]]; then suffix=-setup.exe; fi
+            name="Divoom-USB-Watchface-${TAG#v}-$arch$suffix"
+            test -f "artifacts/$arch/$name"
+            test ! -L "artifacts/$arch/$name"
+            test "$(stat -c%s "artifacts/$arch/$name")" -gt 50000000
+            cp "artifacts/$arch/$name" packages/
+          done
+          cd packages
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in Path('.').iterdir():
+              with p.open('rb') as f:
+                  if p.suffix == '.exe':
+                      assert f.read(2) == b'MZ'
+                  else:
+                      f.seek(-512, 2)
+                      assert f.read(4) == b'koly'
+          PY
+          sha256sum *.exe *.dmg | tee SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release upload "$TAG" *.exe *.dmg SHA256SUMS.txt
+          gh release view "$TAG" --json isDraft,assets | jq -e '.isDraft and (.assets|length)==4'

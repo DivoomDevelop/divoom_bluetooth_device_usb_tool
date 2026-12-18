@@ -209,7 +209,7 @@ main().catch(console.error)
 
 ## 测试范围
 
-0.1.6 在 Windows x64 上播放 12 秒、30 FPS 的本地列车片段，同时向 Tivoo Mini UAC 连续播放静音数据。全尺寸 160 × 128 下，最后一轮 LCD 平均送屏结果如下。编码、源素材及主机调度都会影响结果，平均值不保证每帧间隔。
+0.1.6 在 Windows x64 上播放 12 秒、30 FPS 的本地列车片段，同时向 Tivoo Mini UAC 连续播放静音数据。全尺寸 160 × 128 下，一次完整四编码对比的 LCD 送屏结果如下。编码、源素材及主机调度都会影响结果，平均值不保证每帧间隔。
 
 | 编码 | 发送 / 送屏 | 平均 FPS | 最长间隔 |
 | --- | --- | --- | --- |
@@ -218,7 +218,7 @@ main().catch(console.error)
 | Zstd RGB888 | 199 / 199 | 16.75 | 110 ms |
 | DIVOOM 调色板 | 159 / 159 | 13.28 | 160 ms |
 
-DIVOOM 在一次早期联调中发生过 USB 超时，随后复测通过。建议优先用 JPG。UAC 回归检查了播放进度和缓冲区，未评估音质或录音。其他 LCD 尺寸已做模拟测试，Mac 与其他产品的 USB 硬件表现仍需实机验证。
+三轮并发测试中，JPG 均值分别为 24.00、27.40、24.76 FPS，Zstd RGB565 分别为 20.72、22.87、19.32 FPS。第三轮只复测这两种编码，JPG 送屏 289/289 帧，Zstd RGB565 送屏 229/229 帧。建议优先使用 JPG。DIVOOM 在一次早期联调中发生过 USB 超时，随后复测通过。UAC 回归检查了播放进度和缓冲区，未评估音质或录音。其他 LCD 尺寸已做模拟测试，Mac 与其他产品的 USB 硬件表现仍需实机验证。
 
 ## 开发与验证
 
@@ -238,6 +238,12 @@ npm run build:win -- --publish never
 Windows 源码构建 Bulk 助手需要 Visual Studio C++ 和 Windows SDK。在空的 `native-win` 目录上运行 `./scripts/build-bulk.ps1` 后再打包。同名文件已存在时请用 `-OutDir` 指定新的构建目录，核对后再更新发布文件。运行 `./test/uac-playback.ps1 -Seconds 66` 可向唯一的 Divoom 扬声器发送静音数据，期间在编辑器测试投屏。该测试检查播放进度和队列，不录音、不改音量。
 
 Mac 请按对应架构安装依赖并构建 DMG。参考 [自动构建与验证](.github/workflows/installers.yml)。Windows 和两种 Mac 分别构建，安装包命名与更新器匹配。
+
+### 维护者发布流程
+
+1. 更新 package.json 和锁文件中的版本号，运行测试，核对三平台构建使用同一提交。确认 Mac 镜像校验、挂载、临时签名、编辑器和 MCP 测试均通过。
+2. 从该提交的 GitHub Actions 下载三个产物。将 `Divoom-USB-Watchface-<版本>-win-x64-setup.exe`、`Divoom-USB-Watchface-<版本>-mac-arm64.dmg` 和 `Divoom-USB-Watchface-<版本>-mac-x64.dmg` 与 SHA256SUMS.txt 一起发布到同一 GitHub Release。也可先建指向该完整提交 SHA 的空草稿，再手动运行 [草稿附件工作流](.github/workflows/release-draft.yml)，填入构建运行 ID 和标签（如 v0.1.6）。该工作流只上传已验证的三个安装包及校验文件，正式发布前请复核摘要。
+3. 发布后从 Releases API 读取公开元数据，将最近完整版本写入 main 分支的 `updates.json`。根节点为数组，保留 tag_name、draft、prerelease、published_at，以及每项 assets 的 name、state、size、digest 和 browser_download_url。文件名、仓库和下载地址必须匹配。`digest` 是 `sha256:` 加 64 位小写十六进制。更新前请逐个与本地文件比对。不要写入个人令牌、设备信息或私有链接。
 
 以下固件集成测试需要配套 SDK 和 MSVC x64 开发者命令行或 C11 编译器。仓库不包含 JL 固件和 SDK，将路径换成实际 SDK 目录。
 

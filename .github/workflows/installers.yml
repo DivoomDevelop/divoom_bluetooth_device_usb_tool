@@ -2,7 +2,7 @@ name: Desktop installers
 on:
   push:
     branches: [main]
-    paths-ignore: [updates.json, README.md]
+    paths-ignore: [updates.json, README.md, .github/workflows/release-draft.yml]
   workflow_dispatch:
 permissions:
   contents: read
