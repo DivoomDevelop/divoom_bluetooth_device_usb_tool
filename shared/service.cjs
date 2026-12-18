@@ -107,7 +107,7 @@ function service(transport){
           BaseVersion=current?.Version
           if(op==='patch')check(current,'请先创建 MCP 表盘')
           const sameImage=doc.frames?.length&&current?.layered&&doc.imageKey&&doc.imageKey===current.project.imageKey
-          const sameFill=doc.frames?.length===0&&doc.color?.toLowerCase()===current?.project?.color?.toLowerCase()
+          const sameFill=doc.frames?.length===0&&current?.frameCount===0&&doc.color?.toLowerCase()===current.project.color?.toLowerCase()
           const reuse=patch&&(sameImage||sameFill||doc.frames===undefined)&&(current.layered||current.frameCount>0)
           doc={...(patch?current.project:{}),...doc}
           if(p.layers){

@@ -119,7 +119,7 @@ MCP 可通过 `watchface_usb_status` 获取设备和诊断列表。系统没有�
 
 1. **project** 为 UTF-8 工程 JSON，包含 w、h、name、description、frames、color、delay、items。名称 1～40 字节，最多 32 个组件。frames 是处理后的 JPEG Data URL 数组。每个工程和背景资源分别不超过 12 MiB。
 2. **bg** 为格式 31。六字节头依次为十进制 31、帧数（1～255）、延时毫秒高字节、延时低字节、高度除以 16、宽度除以 16。宽高均为 16 的倍数。延时 1～65535 ms。每帧依次写 4 字节大端长度和 JPEG 数据，每帧最多 100 KiB。
-3. **config** 为 UTF-8 JSON，最多 8192 字节，例如 `{"Name":"Time","ItemList":["0,32,160,48,4,3,1,2,FFFFFF,000000,0,"]}`。逗号字段依次为 x、y、宽、高、类型、设备对齐、分隔符、字体、前景色、背景色、保留值和末尾空字段。编辑器 align 1/2/3 分别表示左/右/中，设备值为 4/5/3。类型 1～9 依次为秒、分、时、时分、时分秒、英文星期、年、月、日，12 为星期，15 为 AM/PM，153 为年月日。字体以查询结果为准。
+3. **config** 为 UTF-8 JSON，最多 8192 字节，例如 `{"Name":"Time","ItemList":["0,32,160,48,4,3,1,2,FFFFFF,000000,0,"]}`。逗号字段依次为 x、y、宽、高、类型、设备对齐、分隔符、字体、前景色、背景色、保留值和末尾空字段。编辑器 align 1/2/3 分别表示左/右/中，设备值为 4/5/3。类型 1～9 依次为秒、分、时、时分、时分秒、英文星期、年、日、月，12 为星期，15 为 AM/PM，153 为年月日。字体以查询结果为准。
 4. **ink** 仅用于具有 McpLayers 能力的 MCP 事务。Begin 增加 Layers、FrameCount、Delay、inkSize、inkCrc。每个非透明像素 5 字节，依次为行优先像素索引（大端 16 位）、RGB565（大端 16 位）、Alpha。无文字层时大小和 CRC 均为 0，不发送空分片。Layers=New 时写入底图，纯色对应 FrameCount=0 和一张背景帧。Layers=Reuse 保留原 FrameCount，省略 bg、bgSize 和 bgCrc，只写工程、配置和变化的叠加层。详见 [媒体编码](shared/media.cjs) 和 [写入实现](shared/protocol.cjs)。
 
 ### 4. HID 实时视频

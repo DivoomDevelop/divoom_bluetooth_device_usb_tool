@@ -121,6 +121,12 @@ test('actual firmware C parser, local storage, version conflicts and role isolat
   }
   await go('stopVideo',{},'MCP')
   assert.equal((await go('layout',{},'MCP')).Version,m.Version)
+  // A matching fallback colour must still replace an animation when explicitly requested.
+  const fill={frames:[],color:doc.color}
+  const solid=await go('patch',{project:fill},'MCP')
+  assert.ok(solid.backgroundBytes>0)
+  assert.equal((await go('layout',{},'MCP')).frameCount,0)
+  assert.equal((await go('patch',{project:fill},'MCP')).backgroundBytes,0)
   link.call=send
   await new Promise(ok=>{child.once('exit',ok);child.kill()});start(mainDir)
   assert.deepEqual((await go('fonts')),[2,62])
