@@ -1,0 +1,31 @@
+[
+  {
+    "tag_name": "v0.1.6",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-12-18T11:08:30Z",
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/DivoomDevelop/divoom_bluetooth_device_usb_tool/releases/download/v0.1.6/Divoom-USB-Watchface-0.1.6-mac-arm64.dmg",
+        "digest": "sha256:7011183050e2cdb0819a68dec1f5898d475afb011422b3f7aefde53d21fadb1d",
+        "name": "Divoom-USB-Watchface-0.1.6-mac-arm64.dmg",
+        "size": 131626507,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/DivoomDevelop/divoom_bluetooth_device_usb_tool/releases/download/v0.1.6/Divoom-USB-Watchface-0.1.6-mac-x64.dmg",
+        "digest": "sha256:8460d7e689cbf1ffd912040d42cd04890c91fd5c791a1a5dea8f71d7719401e9",
+        "name": "Divoom-USB-Watchface-0.1.6-mac-x64.dmg",
+        "size": 141288565,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/DivoomDevelop/divoom_bluetooth_device_usb_tool/releases/download/v0.1.6/Divoom-USB-Watchface-0.1.6-win-x64-setup.exe",
+        "digest": "sha256:b142d57714078c3701706b60092a9995821f32c794f388ad9f8459ce00af79f8",
+        "name": "Divoom-USB-Watchface-0.1.6-win-x64-setup.exe",
+        "size": 113662812,
+        "state": "uploaded"
+      }
+    ]
+  }
+]
