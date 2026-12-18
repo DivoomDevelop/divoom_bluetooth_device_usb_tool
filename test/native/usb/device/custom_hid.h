@@ -1,0 +1,1 @@
+/* HID transport is emulated by the native test driver. */

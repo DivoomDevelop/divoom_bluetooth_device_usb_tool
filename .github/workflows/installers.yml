@@ -1,0 +1,89 @@
+name: Desktop installers
+on:
+  push:
+    branches: [main]
+    paths-ignore: [updates.json, README.md]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: macOS ${{ matrix.arch }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            image: macos-latest
+          - arch: x64
+            image: macos-26-intel
+    runs-on: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build DMG with an ad-hoc signature
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          test "$(node -p process.arch)" = "${{ matrix.arch }}"
+          npx --no-install electron-builder --mac dmg --${{ matrix.arch }} --publish never --config scripts/mac-build.cjs
+      - name: Verify mounted app and test the editor and MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg=$(echo dist/*-mac-${{ matrix.arch }}.dmg)
+          hdiutil verify "$dmg"
+          directory=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$directory" "$dmg"
+          trap 'hdiutil detach "$directory" || true' EXIT
+          bundle="$directory/Divoom USB Watchface.app"
+          codesign --verify --deep --strict --verbose=2 "$bundle"
+          export DIAL_EXE="$bundle/Contents/MacOS/Divoom USB Watchface"
+          test -x "$DIAL_EXE"
+          file "$DIAL_EXE"
+          node --test test/mcp.test.cjs
+          npm run test:ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.arch }}
+          path: dist/*-mac-${{ matrix.arch }}.dmg
+          if-no-files-found: error
+          compression-level: 0
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: ./scripts/build-bulk.ps1
+      - run: npm test
+      - run: npm run build:win -- --publish never
+      - name: Check packaged helper, MCP and UI
+        run: |
+          $env:DIAL_EXE=(Resolve-Path 'dist/win-unpacked/Divoom USB Watchface.exe').Path
+          if ((Get-FileHash native-win/divoom-video.exe).Hash -ne (Get-FileHash dist/win-unpacked/resources/divoom-video.exe).Hash) { throw 'Helper mismatch' }
+          node --test test/mcp.test.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run test:ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: dist/*-win-x64-setup.exe
+          if-no-files-found: error
+          compression-level: 0

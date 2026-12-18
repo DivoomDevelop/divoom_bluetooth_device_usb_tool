@@ -1,0 +1,62 @@
+{
+  "name": "tivoo-mini-dial-tool",
+  "productName": "Divoom USB Watchface",
+  "version": "0.1.6",
+  "repository": {"type":"git","url":"https://github.com/DivoomDevelop/divoom_bluetooth_device_usb_tool.git"},
+  "description": "Divoom USB watchface editor and local MCP",
+  "author": "Divoom",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "mcp": "node mcp/server.cjs",
+    "devices": "node shared/probe.cjs",
+    "test": "node --test test/*.test.cjs",
+    "test:ui": "node test/ui.cjs",
+    "build:win": "electron-builder --win nsis --x64",
+    "build:mac": "electron-builder --mac dmg --arm64 --x64"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@napi-rs/canvas": "^0.1.80",
+    "gifuct-js": "2.1.2",
+    "jpeg-js": "0.4.4",
+    "node-hid": "3.4.0",
+    "pngjs": "7.0.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "electron": "41.3.0",
+    "electron-builder": "26.15.3",
+    "playwright-core": "^1.50.0"
+  },
+  "build": {
+    "appId": "com.divoom.usbwatchface",
+    "files": [
+      "desktop/**/*",
+      "shared/**/*",
+      "mcp/**/*",
+      "editor/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "extraResources": [{"from":"native-win/divoom-video.exe","to":"divoom-video.exe"}],
+      "artifactName": "Divoom-USB-Watchface-${version}-win-${arch}-setup.${ext}",
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "artifactName": "Divoom-USB-Watchface-${version}-mac-${arch}.${ext}",
+      "target": "dmg",
+      "category": "public.app-category.graphics-design"
+    }
+  }
+}

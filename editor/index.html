@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; connect-src 'none'; object-src 'none'">
+<title>Divoom · USB 表盘编辑器</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong><b>▦</b> Divoom 表盘编辑器</strong>
+<nav><button class="active" id="mine">我的设计</button><button id="templates">内置模板</button><button id="remote">设备表盘</button></nav>
+<span class="grow"></span><button id="mcpConfig">复制 MCP 配置</button><button id="about">使用帮助</button></header>
+<div class="bar"><i id="led"></i><select id="device" aria-label="设备"><option>离线编辑</option></select><button id="refresh">刷新 USB</button><small id="profile">Tivoo Mini · 160 × 128</small>
+<span class="grow"></span><button id="undo">撤销</button><button id="redo">重做</button>
+<button id="save">保存工程</button><button id="send" class="primary" disabled>下发到设备</button></div>
+<main>
+<aside id="left">
+<section><div class="row"><h2 id="shelfTitle">我的设计</h2><small id="count"></small></div>
+<div id="localActions" class="row"><button id="new">＋ 新建</button><button id="import">导入工程</button><button id="export">导出</button></div>
+<div id="library"></div><p id="empty">保存后，设计会出现在这里。</p></section>
+<section><h2>表盘底图</h2><div class="asset"><div id="thumb"></div><div><button id="pick">选择底图</button> <button id="clearBg">清除</button><p id="bgInfo">JPG · PNG · GIF</p></div></div>
+<div class="row"><label>底色 <input type="color" id="color"></label><label id="delayLabel">帧间隔 <input id="delay" type="number" min="1" max="65535"> ms</label></div></section>
+<section><h2>视频投屏</h2>
+<div class="row"><select id="videoCodec" aria-label="USB 视频通道和编码">
+<option value="jpg">Bulk · JPG 硬解</option><option value="zstd565">Bulk · Zstd RGB565</option>
+<option value="zstd">Bulk · Zstd RGB888</option><option value="divoom">Bulk · DIVOOM（实验）</option>
+<option value="hid" selected>HID · RGB565 差分</option></select></div>
+<div class="row"><button id="videoPick">选择本地视频</button><select id="videoScale" aria-label="投屏分辨率"><option value="1">原尺寸</option><option value="2">半尺寸</option><option value="4" selected>流畅优先</option></select></div>
+<p id="videoHint">只传画面，结束后恢复原显示</p></section>
+<section><h2>表盘信息</h2><label>名称<input maxlength="40" id="name"></label><label>描述<textarea id="description" rows="2" maxlength="240" placeholder="记录设计说明"></textarea></label></section>
+<section><div class="row"><h2>画布缩放</h2><output id="scale"></output></div><input type="range" min="1" max="8" step=".25" id="zoom" value="3"><button id="fit">适应窗口</button></section>
+</aside>
+<div class="middle"><div class="meta"><strong id="heading">未命名</strong><small id="meta"></small></div>
+<div id="stage"><div id="frame"><canvas id="canvas" width="160" height="128" tabindex="0"></canvas><div id="box"></div></div></div>
+<div class="legend"><span>▢ 拖动元素</span><span>↑ ↓ ← → 微调</span><button id="guide">参考线</button><button id="play">暂停</button></div></div>
+<aside id="right"><section><h2>显示元素 <small id="amount"></small></h2><div class="row"><select id="type" aria-label="添加组件"></select><button id="add" class="primary">＋ 新增</button></div>
+<div id="items"></div><div class="row"><button id="copy">复制</button><button id="up">上移</button><button id="down">下移</button><button id="del">删除</button></div></section>
+<section><h2>选中元素编辑</h2><div id="fields"></div></section></aside>
+</main>
+<input type="file" hidden id="videoFile" accept="video/mp4,video/webm,video/ogg,.m4v"><footer><button id="videoStop" hidden>停止投屏</button><span id="status" role="status">本地工程 · USB 直连</span><button id="update" hidden>检查更新</button></footer>
+<input type="file" hidden id="assetFile" accept=".png,.jpg,.jpeg,.gif"><input type="file" hidden id="projectFile" accept=".json">
+<dialog id="modal"><h2 id="modalTitle"></h2><p id="message"></p><form method="dialog"><button value="cancel" id="cancel">取消</button><button value="ok" id="ok" class="primary">确定</button></form></dialog>
+<script src="editor.js"></script></body></html>

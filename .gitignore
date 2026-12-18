@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+native-win/
+out-desktop/
+*.log
+*.pfx
+*.p12
+*.key
+*.pem
+.env*
+.DS_Store
+Thumbs.db
+GIT_DESCRIPTION.md
+*.obj
+__pycache__/
